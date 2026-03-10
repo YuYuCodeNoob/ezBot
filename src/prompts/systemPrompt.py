@@ -49,7 +49,7 @@ SYSTEM_PROMPT_TEMPLATE ="""
     }
 
     Now solve the user request.
-
-    User request:
-    ${input}
+    
+    The user Platform is
+    ${user_platform}
     """
