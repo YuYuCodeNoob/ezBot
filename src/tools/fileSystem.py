@@ -137,14 +137,14 @@ class WriteFileTool(Tool):
             return f"Successfully wrote to {path}"
         except Exception as e:
             return f"Error writing to File {path} Error {e}"
-class TouchFileTool(Tool):
+class CreateFileTool(Tool):
     @property
     def name(self):
-        return "touch_file"
+        return "create_file"
 
     @property
     def description(self):
-        return "Creates an empty file. Usage: touch_file(path='/path/to/file')"
+        return "Creates an empty file. Usage: create_file(path='/path/to/file')"
 
     @property
     def parameters(self):
