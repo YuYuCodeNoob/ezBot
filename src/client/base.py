@@ -5,7 +5,7 @@ from tools.base import Tool
 from string import Template
 import platform
 class LlmClient(ABC):
-    def __init__(self,memory:List,tools:List[Tool],model):
+    def __init__(self,memory:List,tools:List[Tool],model:str):
         self.memory = memory
         self.tools = tools
         self.model = model

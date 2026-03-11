@@ -6,10 +6,9 @@ from string import Template
 from openai import OpenAI
 import platform
 class OllamaClient(LlmClient):
-    def __init__(self,memorys : List,tools:List[Tool],client:Client):
-        super().__init__(memorys)
+    def __init__(self,memory : List,tools:List[Tool],client:Client,model:str="qwen3:8b"):
+        super().__init__(memory=memory,tools=tools,model=model)
         self.client = Client()
-        self.tools = tools
         self.platform = platform.system()
 
     def chat(self,msg:str,stream = False):
@@ -36,6 +35,13 @@ class OllamaClient(LlmClient):
                 "content":resp['message']['content']
             })
             return resp['message']['content']
+    def _clear_session_memory(self):
+        self.memory.clear()
+        self._render_system_prompt()
+        self.memory.append({
+            "role":"system",
+            "content":self.render_system_prompt
+        })
 class OpenAiClient(LlmClient):
     def __init__(self,memory : List,tools:List[Tool],model,base_url,api_key):
         super().__init__(memory,tools)
@@ -78,3 +84,10 @@ class OpenAiClient(LlmClient):
 
         self.memory.append(assistant_msg)
         return full_resp
+    def _clear_session_memory(self):
+        self.memory.clear()
+        self._render_system_prompt()
+        self.memory.append({
+            "role":"system",
+            "content":self.render_system_prompt
+        })
