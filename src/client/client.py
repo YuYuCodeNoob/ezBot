@@ -2,13 +2,15 @@ from .base import LlmClient
 from ollama import Client
 from typing import List
 from tools.base import Tool
+from tools import ToolRegistry
 from string import Template
 from openai import OpenAI
 import platform
 class OllamaClient(LlmClient):
-    def __init__(self,memory : List,tools:List[Tool],client:Client,model:str="qwen3:8b"):
+    def __init__(self,memory : List,tools:ToolRegistry,client:Client,model:str="qwen3:8b"):
         super().__init__(memory=memory,tools=tools,model=model)
         self.client = Client()
+        self.tools = tools
         self.platform = platform.system()
 
     def chat(self,msg:str,stream = False):
@@ -43,10 +45,11 @@ class OllamaClient(LlmClient):
             "content":self.render_system_prompt
         })
 class OpenAiClient(LlmClient):
-    def __init__(self,memory : List,tools:List[Tool],model,base_url,api_key):
+    def __init__(self,memory : List,tools:ToolRegistry,model,base_url,api_key):
         super().__init__(memory,tools)
         self.client = OpenAI(api_key=api_key,base_url=base_url)
         self.model = model
+        self.tools = tools
     def chat(self, msg: str, stream=False):
         message = {
             "role": "user",
