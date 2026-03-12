@@ -5,7 +5,7 @@ SYSTEM_PROMPT_TEMPLATE ="""
     You must follow the output format strictly.
 
     You can either:
-    1. Use a tool
+    1. Use tools
     2. Return the final answer
 
     Available tools:
@@ -17,20 +17,32 @@ SYSTEM_PROMPT_TEMPLATE ="""
     parameters: JSON schema of parameters
 
     Rules:
-    1. If you decide to use a tool, you must output a JSON object with:
+    1. If you need to call ONE tool, output a JSON object with:
     - "thought": why you choose this tool
     - "action": tool name
     - "action_input": parameters for the tool (JSON)
 
-    2. If you already know the final answer, output:
+    2. If you need to call MULTIPLE tools at once, use the "actions" format:
+    - "thought": why you choose these tools
+    - "actions": array of tool calls, each with "action" and "action_input"
+    Example:
+    {
+    "thought": "I need to create two directories",
+    "actions": [
+        {"action": "create_dir", "action_input": {"path": "/path/to/dir1"}},
+        {"action": "create_dir", "action_input": {"path": "/path/to/dir2"}}
+    ]
+    }
+
+    3. If you already know the final answer, output:
     - "thought": reasoning
     - "final_answer": the answer for the user
 
-    3. DO NOT output anything except valid JSON.
+    4. DO NOT output multiple separate JSON objects. Always use "actions" array for multiple tools.
 
     Output format:
 
-    When calling a tool:
+    Single tool:
 
     {
     "thought": "...",
@@ -41,7 +53,17 @@ SYSTEM_PROMPT_TEMPLATE ="""
     }
     }
 
-    When returning final answer:
+    Multiple tools (use "actions" array):
+
+    {
+    "thought": "...",
+    "actions": [
+        {"action": "tool_name1", "action_input": {"param1": "..."}},
+        {"action": "tool_name2", "action_input": {"param2": "..."}}
+    ]
+    }
+
+    Final answer:
 
     {
     "thought": "...",
