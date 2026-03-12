@@ -41,7 +41,7 @@ class ReadFileTool(Tool):
 
     @property
     def description(self):
-        return "Reads the contents of a file. Usage: read_file(path='/path/to/file')"
+        return "Reads the contents of a file. Returns error if file doesn't exist. Usage: read_file(path='/path/to/file')"
 
     @property
     def parameters(self):
@@ -50,7 +50,7 @@ class ReadFileTool(Tool):
             "properties": {
                 "path": {
                     "type": "string",
-                    "description": "The path to the file to read."
+                    "description": "The path to the file to read. File must exist."
                 }
             },
             "required": ["path"]
@@ -58,10 +58,12 @@ class ReadFileTool(Tool):
 
     def execute(self, path:str,**kwargs:Any):
         try:
-            with open(path, 'r') as f:
+            if not os.path.exists(path):
+                return f"Error reading File {path} Not exist"
+            with open(path, 'r', encoding='utf-8') as f:
                 return f.read()
         except Exception as e:
-            return {"success": False, "error": str(e)}
+            return f"Error reading File {path} Error {e}"
 class EditFileTool(Tool):
     @property
     def name(self):
@@ -69,7 +71,7 @@ class EditFileTool(Tool):
 
     @property
     def description(self):
-        return "Edits the contents of a file. Usage: edit_file(path='/path/to/file', content='new content')"
+        return "Edits the contents of a file by replacing old_text with new_text. File must exist first. Usage: edit_file(path='/path/to/file', old_text='text to replace', new_text='new text')"
 
     @property
     def parameters(self):
@@ -78,11 +80,11 @@ class EditFileTool(Tool):
             "properties": {
                 "path": {
                     "type": "string",
-                    "description": "The path to the file to edit."
+                    "description": "The path to the file to edit. File must exist."
                 },
                 "old_text": {
                     "type": "string",
-                    "description": "The text to be replaced in the file."
+                    "description": "The exact text to be replaced in the file."
                 },
                 "new_text":{
                     "type": "string",
@@ -94,12 +96,14 @@ class EditFileTool(Tool):
 
     def execute(self, path:str, old_text:str, new_text:str,**kwargs:Any):
         try:
-            with open(path, 'r') as f:
+            if not os.path.exists(path):
+                return f"Error: File not found: {path}. Use create_file or write_file to create it first."
+            with open(path, 'r', encoding='utf-8') as f:
                 content = f.read()
             if old_text not in content:
-                return f"Error: {old_text} not found in file: {path}"
+                return f"Error: '{old_text}' not found in file: {path}"
             new_content = content.replace(old_text, new_text)
-            with open(path, 'w') as f:
+            with open(path, 'w', encoding='utf-8') as f:
                 f.write(new_content)
             return f"Successfully edited {path}"
         except Exception as e:
@@ -111,7 +115,7 @@ class WriteFileTool(Tool):
 
     @property
     def description(self):
-        return "Writes content to a file. Usage: write_file(path='/path/to/file', content='file content')"
+        return "Writes content to a file. Supports creating parent directories automatically. Usage: write_file(path='/path/to/file', content='file content')"
 
     @property
     def parameters(self):
@@ -120,7 +124,7 @@ class WriteFileTool(Tool):
             "properties": {
                 "path": {
                     "type": "string",
-                    "description": "The path to the file to write to."
+                    "description": "The path to the file to write to. Can include directory path - parent directories will be created automatically."
                 },
                 "content": {
                     "type": "string",
@@ -132,19 +136,23 @@ class WriteFileTool(Tool):
 
     def execute(self, path:str, content:str,**kwargs:Any):
         try:
-            with open(path, 'w') as f:
+            # 自动创建父目录
+            parent_dir = os.path.dirname(path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
+            with open(path, 'w', encoding='utf-8') as f:
                 f.write(content)
             return f"Successfully wrote to {path}"
         except Exception as e:
             return f"Error writing to File {path} Error {e}"
-class CreateFileTool(Tool):
+class CreateDirTool(Tool):
     @property
     def name(self):
-        return "create_file"
+        return "create_dir"
 
     @property
     def description(self):
-        return "Creates an empty file. Usage: create_file(path='/path/to/file')"
+        return "Creates an empty dir. Supports creating parent directories automatically. Usage: create_dir(path='/path/to/dir')"
 
     @property
     def parameters(self):
@@ -153,7 +161,7 @@ class CreateFileTool(Tool):
             "properties": {
                 "path": {
                     "type": "string",
-                    "description": "The path to the file to create."
+                    "description": "The path to the dir to create. Can include directory path - parent directories will be created automatically."
                 }
             },
             "required": ["path"]
@@ -162,7 +170,11 @@ class CreateFileTool(Tool):
     def execute(self, path:str,**kwargs:Any):
         try:
             path = os.path.abspath(path)
-            Path(path).touch(exist_ok=True)
+            # 自动创建父目录
+            parent_dir = os.path.dirname(path)
+            if parent_dir:
+                os.makedirs(parent_dir, exist_ok=True)
+            Path(path).mkdir(exist_ok=True)
             return f"Successfully created {path}"
         except Exception as e:
-            return f"Error creating File {path} Error {e}"
+            return f"Error creating Directory {path} Error {e}"
