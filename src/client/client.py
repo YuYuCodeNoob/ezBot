@@ -7,7 +7,7 @@ from string import Template
 from openai import OpenAI
 import platform
 class OllamaClient(LlmClient):
-    def __init__(self,memory : List,tools:ToolRegistry,client:Client,model:str="qwen3:8b"):
+    def __init__(self,memory : List,tools:ToolRegistry,model:str="qwen3:8b"):
         super().__init__(memory=memory,tools=tools,model=model)
         self.client = Client()
         self.tools = tools
