@@ -93,7 +93,7 @@ class OllamaClient(LlmClient):
         })
 class OpenAiClient(LlmClient):
     def __init__(self,memory : List,tools:ToolRegistry,model,base_url,api_key):
-        super().__init__(memory,tools)
+        super().__init__(memory,tools,model)
         self.client = OpenAI(api_key=api_key,base_url=base_url)
         self.model = model
         self.tools = tools

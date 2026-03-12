@@ -70,7 +70,7 @@ class AgentLoop:
                     if tool_name:
                         result = self._execute_tool(tool_name, action_input)
                         results.append(result)
-                        print(f"\n[Tool: {tool_name}] {result[:200] if len(result) > 200 else result}")
+                        print(f"\n[Tool: {tool_name}] {result}")
                 user_input = "\n".join(results)
                 continue
 

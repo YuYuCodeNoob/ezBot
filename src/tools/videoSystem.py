@@ -138,6 +138,7 @@ class VideoTranscribeTool(Tool):
                     "end_time": s.end,
                     "text": s.text.strip()
                 })
-            return results
+            import json
+            return json.dumps(results, ensure_ascii=False)
         except Exception as e:
             return f"Error transcribing video: {e}"
