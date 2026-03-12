@@ -49,7 +49,13 @@ SYSTEM_PROMPT_TEMPLATE ="""
     }
 
     Now solve the user request.
-    
+
+    IMPORTANT - Working Directory:
+    - The current working directory is: ${working_dir}
+    - This is NOT the root directory "/"
+    - Use list_dir to check what's in the current directory first
+    - When using paths, prefer relative paths from this directory, or use absolute paths starting from: ${working_dir}
+
     The user Platform is
     ${user_platform}
     """
