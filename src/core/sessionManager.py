@@ -48,13 +48,14 @@ class SessionManager:
             json.dump(session_data, f, ensure_ascii=False, indent=2)
         self._sessions_cache[session_id] = session_data
 
-    def create_session(self, session_id: str = None, description: str = ""):
+    def create_session(self, session_id: str = None, description: str = "", working_dir: str = None):
         """
         Create a new session.
 
         Args:
             session_id: Optional session ID. If None, generates a timestamp-based ID.
             description: Optional description for the session.
+            working_dir: Working directory. Defaults to current working directory.
 
         Returns:
             The session_id of the created session.
@@ -66,6 +67,9 @@ class SessionManager:
         if session_path.exists():
             raise ValueError(f"Session '{session_id}' already exists.")
 
+        if working_dir is None:
+            working_dir = os.getcwd()
+
         session_data = {
             "session_id": session_id,
             "description": description,
@@ -73,7 +77,7 @@ class SessionManager:
             "updated_at": datetime.now().isoformat(),
             "conversation_history": [],
             "tool_usage": [],
-            "working_dir": str(Path.home())
+            "working_dir": working_dir
         }
 
         self._save_session(session_id, session_data)
