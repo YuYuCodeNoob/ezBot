@@ -2,6 +2,7 @@ from tools.base import Tool
 class ToolRegistry:
     def __init__(self):
         self._tools:dict[str,Tool] = {}
+        self.__register_builtin_tools()
     def register_tool(self, tool:Tool):
         self._tools[tool.name] = tool
     def unregister_tool(self,tool:Tool):
@@ -31,3 +32,8 @@ class ToolRegistry:
         return len(self._tools)
     def __contains__(self, item):
         return item in self._tools
+    def __register_builtin_tools(self):
+        # Here you can register any built-in tools you want to include by default
+        for tool_class in Tool.__subclasses__():
+            tool_instance = tool_class()
+            self.register_tool(tool_instance)
