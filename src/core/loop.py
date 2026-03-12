@@ -28,6 +28,23 @@ class AgentLoop:
         """
         return json.loads(response)
 
+    def _execute_tool(self, tool_name: str, action_input: dict) -> str:
+        """Execute a tool, with confirmation for dangerous tools like bash."""
+        # Prompt for confirmation for bash commands
+        if tool_name == "bash":
+            command = action_input.get("command", "")
+            print(f"\n{'='*50}")
+            print(f"⚠️  About to execute bash command:")
+            print(f"   {command}")
+            print(f"{'='*50}")
+            confirm = input("Confirm? [y/N]: ").strip().lower()
+            if confirm != 'y':
+                print("❌ Command cancelled by user.")
+                return "Command cancelled by user."
+            print("✅ Executing...")
+
+        return self.tools.execute(tool_name, **action_input)
+
     def __run_loop(self,user_input:str):
         for _ in range(self.max_iterations):
             response = self.client.chat(user_input,stream=True)
@@ -51,7 +68,7 @@ class AgentLoop:
                     tool_name = action_item.get("action")
                     action_input = action_item.get("action_input", {})
                     if tool_name:
-                        result = self.tools.execute(tool_name, **action_input)
+                        result = self._execute_tool(tool_name, action_input)
                         results.append(result)
                         print(f"\n[Tool: {tool_name}] {result[:200] if len(result) > 200 else result}")
                 user_input = "\n".join(results)
@@ -61,7 +78,7 @@ class AgentLoop:
             if resp_json.get("action"):
                 tool_name = resp_json["action"]
                 action_input = resp_json.get("action_input", {})
-                user_input = self.tools.execute(tool_name, **action_input)
+                user_input = self._execute_tool(tool_name, action_input)
                 continue
 
             # Handle final answer
