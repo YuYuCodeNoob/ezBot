@@ -39,10 +39,10 @@ def create_client(tools: ToolRegistry, memory: list = None):
         load_dotenv()
 
     # Try OpenAI first (if API key available)
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("API_KEY")
     if api_key:
-        base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-        model = os.getenv("OPENAI_MODEL", "gpt-4")
+        base_url = os.getenv("API_URL", "https://api.openai.com/v1")
+        model = os.getenv("MODEL", "gpt-4")
         return OpenAiClient(
             memory=memory,
             tools=tools,
