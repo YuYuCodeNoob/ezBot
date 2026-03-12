@@ -3,12 +3,15 @@ from client import LlmClient
 from tools import ToolRegistry,Tool
 import json
 class AgentLoop:
-    def __init__(self, llmClient:LlmClient,max_tokens=4096,max_iterations=40):
+    def __init__(self, llmClient:LlmClient, tools: ToolRegistry = None, max_tokens=4096, max_iterations=40):
         self.client = llmClient
         self.max_tokens = max_tokens
         self.max_iterations = max_iterations
-        self.tools = ToolRegistry()
-        self.__register_tools()
+        if tools is None:
+            self.tools = ToolRegistry()
+            self.__register_tools()
+        else:
+            self.tools = tools
         self.client.update_tools(self.tools)
     def __register_tools(self):
         tool_subclasses = Tool.__subclasses__()
