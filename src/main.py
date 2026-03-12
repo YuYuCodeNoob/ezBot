@@ -31,22 +31,18 @@ def create_client(tools: ToolRegistry, memory: list = None):
     if memory is None:
         memory = []
 
-    load_dotenv()
+    # Try to load from ~/.miniagent/.env first
+    miniagent_env = Path.home() / ".miniagent" / ".env"
+    if miniagent_env.exists():
+        load_dotenv(dotenv_path=miniagent_env)
+    else:
+        load_dotenv()
 
-    # Try Ollama first (default)
-    try:
-        from ollama import Client
-        return OllamaClient(memory=memory, tools=tools, model="qwen3:8b")
-    except Exception as e:
-        print(f"Ollama client not available, trying OpenAI... Error{e}")
-        pass
-
-    # Try OpenAI
+    # Try OpenAI first (if API key available)
     api_key = os.getenv("OPENAI_API_KEY")
-    base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
-    model = os.getenv("OPENAI_MODEL", "gpt-4")
-
     if api_key:
+        base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1")
+        model = os.getenv("OPENAI_MODEL", "gpt-4")
         return OpenAiClient(
             memory=memory,
             tools=tools,
@@ -54,6 +50,14 @@ def create_client(tools: ToolRegistry, memory: list = None):
             base_url=base_url,
             api_key=api_key
         )
+
+    # Fallback to Ollama
+    try:
+        from ollama import Client
+        model = os.getenv("OLLAMA_MODEL", "qwen3:8b")
+        return OllamaClient(memory=memory, tools=tools, model=model)
+    except Exception as e:
+        print(f"Ollama client not available: {e}")
 
     raise RuntimeError("No LLM client available. Configure Ollama or OpenAI.")
 
