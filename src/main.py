@@ -37,7 +37,8 @@ def create_client(tools: ToolRegistry, memory: list = None):
     try:
         from ollama import Client
         return OllamaClient(memory=memory, tools=tools, model="qwen3:8b")
-    except Exception:
+    except Exception as e:
+        print(f"Ollama client not available, trying OpenAI... Error{e}")
         pass
 
     # Try OpenAI
@@ -131,6 +132,14 @@ def interactive_mode(session_manager: SessionManager, session_id: str = None):
             # Get the messages added after system prompt
             for msg in memory[1:]:  # Skip system prompt
                 session_manager.add_message(msg["role"], msg["content"])
+
+            # Auto-update session description with last user message
+            for msg in reversed(memory):
+                if msg.get("role") == "user":
+                    desc = msg.get("content", "")[:100]  # Limit to 100 chars
+                    if desc:
+                        session_manager.update_session(description=desc)
+                    break
 
             # Update working directory if changed
             if client.working_dir != working_dir:
