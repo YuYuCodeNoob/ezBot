@@ -127,7 +127,16 @@ def interactive_mode(session_manager: SessionManager, session_id: str = None):
             if user_input.lower() == "pwd":
                 print(f"Working dir: {working_dir}")
                 continue
-
+            if user_input.lower() == "tools":
+                print("Available tools:")
+                for t in tools.get_definitions():
+                    print("  {}{}{}: {}{}{}".format(
+                    '\033[96m', t['function']['name'], '\033[0m',
+                    '\033[93m', t['function']['description'], '\033[0m'))              
+                continue
+            if user_input.lower() == "sessions":
+                list_sessions(session_manager)
+                continue
             # Process through agent loop
             print("\n--- Agent response ---")
             agent.process(user_input)
